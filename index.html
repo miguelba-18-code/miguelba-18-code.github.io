@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomía Humana: Explorador y Borrador</title>
+    <style>
+        /* Estilos generales y diseño de la página */
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #101626 0%, #07090e 100%);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 40px 20px;
+            letter-spacing: -0.01em;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Efecto de cuadrícula Sci-Fi de fondo */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 242, 254, 0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 242, 254, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin-top: 10px;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #00ffff 0%, #00f2fe 30%, #4facfe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 4px 15px rgba(0, 242, 254, 0.4));
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 45px;
+            text-align: center;
+            max-width: 650px;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* --- ORGANIZACIÓN SIMÉTRICA DEL CONTENEDOR PRINCIPAL --- */
+        .contenedor-principal {
+            display: grid;
+            grid-template-columns: 350px 410px 320px; /* Distribución exacta en 3 columnas estables */
+            gap: 30px;
+            align-items: start;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Columna Izquierda: Menú */
+        .menu-izquierdo {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s;
+        }
+        
+        .menu-izquierdo:hover {
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+
+        .menu-izquierdo select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: #090d16;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+            box-sizing: border-box;
+        }
+
+        .menu-izquierdo select:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.25), inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .contenedor-imagen-menu {
+            position: relative;
+            width: 100%;
+            display: none; 
+            border-radius: 14px;
+            background: #05070c;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .img-detalle-zona {
+            display: block;
+            width: 100%;
+            height: auto;
+            filter: brightness(0.95) contrast(1.05);
+        }
+
+        .marcador-parte {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff2a6d;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 25px #ff2a6d, 0 0 50px #ff2a6d;
+            animation: latido 1.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+            pointer-events: none;
+            display: none;
+        }
+
+        @keyframes latido {
+            0% { transform: translate(-50%, -50%) scale(0.9); box-shadow: 0 0 0 0 rgba(255, 42, 109, 0.8); }
+            50% { transform: translate(-50%, -50%) scale(1.35); box-shadow: 0 0 0 15px rgba(255, 42, 109, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.9); box-shadow: 0 0 0 0 rgba(255, 42, 109, 0); }
+        }
+
+        .panel-info {
+            background: rgba(5, 7, 12, 0.7);
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #00f2fe;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            display: none;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+            border-top: 1px solid rgba(255,255,255,0.02);
+        }
+
+        /* Columna Central: Visor de Anatomía Organizado */
+        .visor-anatomia {
+            display: flex;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s;
+        }
+        
+        .visor-anatomia:hover {
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+
+        .contenedor-lienzo {
+            position: relative;
+            width: 350px;
+            height: 700px;
+            background-color: #05070c;
+            background-image: 
+                linear-gradient(45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #0f172a 75%), 
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 30px 30px;
+            background-position: 0 0, 0 15px, 15px -15px, -15px 0px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 5px 25px rgba(0,0,0,0.9), 
+                        0 0 0 1px rgba(0, 242, 254, 0.1);
+        }
+
+        .capa-anatomia {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none; 
+        }
+
+        .capa-activa {
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+
+        /* Columna Derecha: Panel de Herramientas Independiente */
+        .herramientas {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .titulo-herramientas {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #38bdf8;
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .titulo-herramientas::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #38bdf8;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #38bdf8;
+        }
+
+        .selector-capa {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .radio-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 14px 16px;
+            background: #090d16;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #94a3b8;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        .radio-btn:hover { 
+            background: #111827; 
+            border-color: #38bdf8;
+            color: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .radio-btn:has(input[type="radio"]:checked) {
+            border-color: #00f2fe;
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .radio-btn input[type="radio"] { 
+            cursor: pointer; 
+            accent-color: #00f2fe;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+
+        .control-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-grupo label strong {
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #00f2fe;
+            height: 7px;
+            background: #1e293b;
+            border-radius: 10px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            box-shadow: 0 0 10px #00f2fe;
+        }
+
+        button.btn-restaurar {
+            padding: 15px;
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #9f1239 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            width: 100%;
+        }
+
+        button.btn-restaurar:hover {
+            background: linear-gradient(135deg, #ff4d7e 0%, #f43f5e 50%, #be123c 100%);
+            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.55);
+            transform: translateY(-2px);
+        }
+
+        button.btn-restaurar:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(225, 29, 72, 0.4);
+        }
+
+        /* Responsividad Avanzada */
+        @media (max-width: 1150px) {
+            .contenedor-principal {
+                grid-template-columns: 350px 410px; /* Pasa a 2 columnas en pantallas intermedias */
+                justify-content: center;
+            }
+            .herramientas {
+                grid-column: span 2; /* El borrador toma el ancho completo abajo */
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .contenedor-principal {
+                grid-template-columns: 1fr; /* 1 columna vertical en móviles */
+                max-width: 410px;
+            }
+            .menu-izquierdo, .visor-anatomia, .herramientas {
+                grid-column: span 1;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .contenedor-lienzo {
+                width: 100%;
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Anatomía Humana Interactiva</h1>
+    <p>Explora los sistemas en el menú izquierdo o usa el borrador mágico a la derecha para descubrir qué hay debajo.</p>
+
+    <div class="contenedor-principal">
+
+        <div class="menu-izquierdo">
+            <div class="titulo-herramientas">Explorador de Sistemas</div>
+            
+            <div class="control-grupo">
+                <label><strong>1. Selecciona un Sistema:</strong></label>
+                <select id="select-sistema" onchange="actualizarSistema()">
+                    <option value="">-- Elige un sistema --</option>
+                    <option value="esqueleto">Sistema Óseo (Esqueleto)</option>
+                    <option value="musculos">Sistema Muscular</option>
+                    <option value="nervioso">Sistema Nervioso</option>
+                    <option value="organos">Órganos Internos</option>
+                </select>
+            </div>
+
+            <div id="contenedor-img-zona" class="contenedor-imagen-menu">
+                <img id="img-zona" class="img-detalle-zona" src="" alt="Detalle del sistema">
+                <div id="marcador" class="marcador-parte"></div>
+            </div>
+
+            <div class="control-grupo" id="contenedor-subpartes" style="display: none;">
+                <label><strong>2. Partes de este sistema:</strong></label>
+                <select id="select-subparte" onchange="actualizarInfoSubparte()">
+                </select>
+            </div>
+
+            <div id="panel-info" class="panel-info"></div>
+        </div>
+
+        <div class="visor-anatomia">
+            <div class="contenedor-lienzo">
+                <img src="esqueleto.png" class="capa-anatomia" style="z-index: 1;" alt="Esqueleto">
+                
+                <canvas id="canvas-nervioso" class="capa-anatomia" style="z-index: 2;"></canvas>
+                <canvas id="canvas-organos" class="capa-anatomia" style="z-index: 3;"></canvas>
+                <canvas id="canvas-musculos" class="capa-anatomia capa-activa" style="z-index: 4;"></canvas>
+            </div>
+        </div>
+
+        <div class="herramientas">
+            <div class="titulo-herramientas">Herramienta Borrador</div>
+            
+            <div class="control-grupo">
+                <label><strong>1. ¿Qué capa deseas borrar?</strong></label>
+                <div class="selector-capa">
+                    <label class="radio-btn">
+                        <input type="radio" name="capaSelect" value="canvas-musculos" checked onchange="cambiarCapaActiva()">
+                        Músculos (Capa Exterior)
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="capaSelect" value="canvas-organos" onchange="cambiarCapaActiva()">
+                        Órganos Internos
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="capaSelect" value="canvas-nervioso" onchange="cambiarCapaActiva()">
+                        Sistema Nervioso
+                    </label>
+                </div>
+            </div>
+
+            <hr style="width: 100%; border: 0; border-top: 1px solid #1e293b; margin: 10px 0;">
+
+            <div class="control-grupo">
+                <label for="size-borrador"><strong>2. Tamaño del Borrador: <span id="valor-size">30</span>px</strong></label>
+                <input type="range" id="size-borrador" min="10" max="80" value="30" oninput="actualizarSizeBorrador()">
+            </div>
+
+            <button class="btn-restaurar" onclick="inicializarLienzos()">🔄 Restaurar Todas las Capas</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================================
+           EXPLORADOR DE SISTEMAS Y MARCADORES (CORREGIDO A .PNG)
+           ========================================= */
+        
+        const datosSistemas = {
+            "esqueleto": {
+                imagen: "esqueleto.png", 
+                infoGeneral: "El esqueleto humano adulto está compuesto por 206 huesos. Proporciona soporte, protege los órganos y permite el movimiento.",
+                partes: [
+                    { id: "craneo", nombre: "Cráneo", info: "Estructura ósea que protege el encéfalo.", x: 50, y: 10 },
+                    { id: "costillas", nombre: "Caja Torácica (Costillas)", info: "Huesos que protegen el corazón y los pulmones.", x: 50, y: 28 },
+                    { id: "pelvis", nombre: "Pelvis", info: "Conecta la columna vertebral con las extremidades inferiores.", x: 50, y: 48 },
+                    { id: "femur", nombre: "Fémur", info: "El hueso más largo y fuerte del cuerpo, ubicado en el muslo.", x: 44, y: 68 }
+                ]
+            },
+            "musculos": {
+                imagen: "musculos.png",
+                infoGeneral: "El sistema muscular permite el movimiento del cuerpo, mantiene la postura y hace circular la sangre.",
+                partes: [
+                    { id: "pectorales", nombre: "Pectorales", info: "Músculos del pecho que permiten mover los brazos hacia el cuerpo.", x: 50, y: 26 },
+                    { id: "abdominales", nombre: "Abdominales", info: "Protegen los órganos internos y flexionan la columna.", x: 50, y: 38 },
+                    { id: "biceps", nombre: "Bíceps", info: "Músculos del brazo encargados de flexionar el codo.", x: 26, y: 35 },
+                    { id: "cuadriceps", nombre: "Cuádriceps", info: "Poderosos músculos en la parte frontal del muslo.", x: 43, y: 65 }
+                ]
+            },
+            "nervioso": {
+                imagen: "nervioso.png",
+                infoGeneral: "El sistema nervioso transmite señales entre el cerebro y el resto del cuerpo, controlando la capacidad de moverse, respirar y pensar.",
+                partes: [
+                    { id: "cerebro", nombre: "Cerebro", info: "El centro de control principal del cuerpo.", x: 50, y: 8 },
+                    { id: "medula", nombre: "Médula Espinal", info: "Vía principal de información que conecta el cerebro y los nervios periféricos.", x: 50, y: 35 },
+                    { id: "nervio_ciatico", nombre: "Nervio Ciático", info: "El nervio más largo del cuerpo, baja por la pierna.", x: 45, y: 58 },
+                    { id: "nervios_brazo", nombre: "Nervios Radiales/Cubitales", info: "Llevan señales a los brazos y manos.", x: 23, y: 45 }
+                ]
+            },
+            "organos": {
+                imagen: "organos.png",
+                infoGeneral: "Los órganos internos trabajan en conjunto para digerir alimentos, bombear sangre, oxigenar el cuerpo y filtrar toxinas.",
+                partes: [
+                    { id: "pulmones", nombre: "Pulmones / Corazón", info: "Ubicados en el pecho; se encargan de la respiración and la circulación.", x: 50, y: 28 },
+                    { id: "higado", nombre: "Hígado", info: "Desintoxica químicos y secreta bilis para la digestión.", x: 42, y: 37 },
+                    { id: "estomago", nombre: "Estómago", info: "Órgano principal de la digestión de los alimentos.", x: 55, y: 39 },
+                    { id: "intestinos", nombre: "Intestinos", info: "Absorben los nutrientes y el agua de los alimentos.", x: 50, y: 48 }
+                ]
+            }
+        };
+
+        function actualizarSistema() {
+            const sistemaId = document.getElementById("select-sistema").value;
+            const contenedorImg = document.getElementById("contenedor-img-zona");
+            const imgZona = document.getElementById("img-zona");
+            const marcador = document.getElementById("marcador");
+            const contenedorSubpartes = document.getElementById("contenedor-subpartes");
+            const selectSubparte = document.getElementById("select-subparte");
+            const panelInfo = document.getElementById("panel-info");
+
+            selectSubparte.innerHTML = '<option value="">-- Selecciona una parte --</option>';
+            marcador.style.display = "none";
+
+            if (sistemaId === "") {
+                contenedorImg.style.display = "none";
+                contenedorSubpartes.style.display = "none";
+                panelInfo.style.display = "none";
+                return;
+            }
+
+            const datos = datosSistemas[sistemaId];
+            
+            imgZona.src = datos.imagen;
+            contenedorImg.style.display = "block";
+
+            panelInfo.innerHTML = `<strong>${datos.infoGeneral}</strong>`;
+            panelInfo.style.display = "block";
+
+            datos.partes.forEach(parte => {
+                const opcion = document.createElement("option");
+                opcion.value = parte.id;
+                opcion.textContent = parte.nombre;
+                selectSubparte.appendChild(opcion);
+            });
+
+            contenedorSubpartes.style.display = "flex";
+        }
+
+        function actualizarInfoSubparte() {
+            const sistemaId = document.getElementById("select-sistema").value;
+            const subparteId = document.getElementById("select-subparte").value;
+            const panelInfo = document.getElementById("panel-info");
+            const marcador = document.getElementById("marcador");
+
+            const datos = datosSistemas[sistemaId];
+
+            if (subparteId === "") {
+                panelInfo.innerHTML = `<strong>${datos.infoGeneral}</strong>`;
+                marcador.style.display = "none";
+            } else {
+                const parte = datos.partes.find(p => p.id === subparteId);
+                panelInfo.innerHTML = `<strong>${parte.nombre}:</strong> <br> ${parte.info}`;
+                
+                marcador.style.left = parte.x + "%";
+                marcador.style.top = parte.y + "%";
+                marcador.style.display = "block";
+            }
+        }
+
+        /* =========================================
+           BORRADOR MÁGICO (CORREGIDO A .PNG)
+           ========================================= */
+
+        const configuracionCapas = [
+            { id: 'canvas-musculos', src: 'musculos.png' },
+            { id: 'canvas-organos', src: 'organos.png' },
+            { id: 'canvas-nervioso', src: 'nervioso.png' }
+        ];
+
+        let estaBorrando = false;
+        let ultimoX = 0;
+        let ultimoY = 0;
+        let pincelSize = 30;
+        let canvasActivo = null;
+        let ctxActivo = null;
+
+        function cargarImagenEnCanvas(idCanvas, rutaImagen) {
+            const canvas = document.getElementById(idCanvas);
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            img.onload = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const escala = Math.min(canvas.width / img.width, canvas.height / img.height);
+                const x = (canvas.width / 2) - (img.width / 2) * escala;
+                const y = (canvas.height / 2) - (img.height / 2) * escala;
+                
+                ctx.drawImage(img, x, y, img.width * escala, img.height * escala);
+                
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            };
+
+            // Manejo de errores por si no encuentra la imagen
+            img.onerror = () => {
+                console.error(`No se pudo cargar la imagen: ${rutaImagen}. Verifica que esté en la misma carpeta que el archivo HTML y se llame exactamente así.`);
+            };
+
+            img.src = rutaImagen;
+        }
+
+        function inicializarLienzos() {
+            configuracionCapas.forEach(capa => {
+                cargarImagenEnCanvas(capa.id, capa.src);
+            });
+            setTimeout(cambiarCapaActiva, 150); 
+        }
+
+        function cambiarCapaActiva() {
+            document.querySelectorAll('canvas.capa-anatomia').forEach(c => {
+                c.classList.remove('capa-activa');
+                c.onmousedown = null;
+                c.onmousemove = null;
+                c.onmouseup = null;
+                c.onmouseout = null;
+                c.ontouchstart = null;
+                c.ontouchmove = null;
+                c.ontouchend = null;
+            });
+
+            const radioSeleccionado = document.querySelector('input[name="capaSelect"]:checked');
+            if(!radioSeleccionado) return;
+            
+            const idSeleccionado = radioSeleccionado.value;
+            canvasActivo = document.getElementById(idSeleccionado);
+            canvasActivo.classList.add('capa-activa');
+            ctxActivo = canvasActivo.getContext('2d');
+
+            configurarEventosBorrador(canvasActivo);
+        }
+
+        function actualizarSizeBorrador() {
+            pincelSize = document.getElementById('size-borrador').value;
+            document.getElementById('valor-size').innerText = pincelSize;
+        }
+
+        function obtenerCoordenadas(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const clienteX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clienteY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            return {
+                x: clienteX - rect.left,
+                y: clienteY - rect.top
+            };
+        }
+
+        function configurarEventosBorrador(canvas) {
+            const iniciarBorrado = (e) => {
+                estaBorrando = true;
+                const pos = obtenerCoordenadas(e, canvas);
+                ultimoX = pos.x;
+                ultimoY = pos.y;
+                borrar(e);
+            };
+
+            const detenerBorrado = () => { estaBorrando = false; };
+
+            const borrar = (e) => {
+                if (!estaBorrando) return;
+                e.preventDefault(); 
+
+                const pos = obtenerCoordenadas(e, canvas);
+                
+                ctxActivo.lineWidth = pincelSize;
+                ctxActivo.beginPath();
+                ctxActivo.moveTo(ultimoX, ultimoY);
+                ctxActivo.lineTo(pos.x, pos.y);
+                ctxActivo.stroke(); 
+
+                ultimoX = pos.x;
+                ultimoY = pos.y;
+            };
+
+            canvas.addEventListener('mousedown', iniciarBorrado);
+            canvas.addEventListener('mousemove', borrar);
+            canvas.addEventListener('mouseup', detenerBorrado);
+            canvas.addEventListener('mouseout', detenerBorrado);
+
+            canvas.addEventListener('touchstart', iniciarBorrado, {passive: false});
+            canvas.addEventListener('touchmove', borrar, {passive: false});
+            canvas.addEventListener('touchend', detenerBorrado);
+        }
+
+        window.onload = () => { inicializarLienzos(); };
+        window.onresize = () => { inicializarLienzos(); };
+
+    </script>
+</body>
+</html>
